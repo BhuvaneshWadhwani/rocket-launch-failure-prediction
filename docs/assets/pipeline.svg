@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 636" role="img" aria-label="Project pipeline, from public data sources to the dashboard">
+<style>text{font-family:'Segoe UI',Helvetica,Arial,sans-serif}.t{font-size:17px;font-weight:600;fill:#E8EEF8}.s{font-size:14px;fill:#A9B8CD}</style>
+<defs><marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#A9B8CD"/></marker><marker id="live" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4DA3FF"/></marker></defs>
+<rect width="960" height="636" rx="14" fill="#111B2A"/>
+<rect x="24" y="24" width="582" height="134" rx="12" fill="none" stroke="#253449" stroke-width="1.5"/>
+<text x="42" y="49" class="s">Public data sources</text>
+<rect x="40" y="62" width="260" height="80" rx="9" fill="#18253A" stroke="#253449" stroke-width="1.5"/>
+<text x="58" y="92" class="t">Launch Library 2</text>
+<text x="58" y="114" class="s">Launches and outcomes</text>
+<rect x="330" y="62" width="260" height="80" rx="9" fill="#18253A" stroke="#253449" stroke-width="1.5"/>
+<text x="348" y="92" class="t">Open-Meteo</text>
+<text x="348" y="114" class="s">Launch-day weather</text>
+<rect x="40" y="214" width="260" height="84" rx="9" fill="#18253A" stroke="#253449" stroke-width="1.5"/>
+<text x="58" y="244" class="t">Collect</text>
+<text x="58" y="266" class="s">01 launches, 02 weather</text>
+<rect x="330" y="214" width="260" height="84" rx="9" fill="#18253A" stroke="#253449" stroke-width="1.5"/>
+<text x="348" y="244" class="t">Clean</text>
+<text x="348" y="266" class="s">03 data cleaning, 2014–2025</text>
+<rect x="620" y="214" width="260" height="84" rx="9" fill="#18253A" stroke="#253449" stroke-width="1.5"/>
+<text x="638" y="244" class="t">Engineer features</text>
+<text x="638" y="266" class="s">Experience, orbit, weather</text>
+<path d="M170 158V207" fill="none" stroke="#A9B8CD" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M300 256H323" fill="none" stroke="#A9B8CD" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M590 256H613" fill="none" stroke="#A9B8CD" stroke-width="1.8" marker-end="url(#head)"/>
+<rect x="40" y="366" width="260" height="100" rx="9" fill="#18253A" stroke="#253449" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="58" y="396" class="t">Research notebook</text>
+<text x="58" y="418" class="s">04 original study and report</text>
+<text x="58" y="437" class="s">Kept as submitted</text>
+<rect x="330" y="366" width="260" height="100" rx="9" fill="#18253A" stroke="#253449" stroke-width="1.5"/>
+<text x="348" y="396" class="t">Evaluation models</text>
+<text x="348" y="418" class="s">Train on oldest 70%</text>
+<text x="348" y="437" class="s">Test on newest 30%</text>
+<rect x="620" y="366" width="260" height="100" rx="9" fill="#18253A" stroke="#4DA3FF" stroke-width="1.5"/>
+<text x="638" y="396" class="t">Production models</text>
+<text x="638" y="418" class="s">Train on all of 2014–2025</text>
+<text x="638" y="437" class="s">Score 2026 launches</text>
+<path d="M430 298V332H170V359" fill="none" stroke="#A9B8CD" stroke-width="1.8" marker-end="url(#head)" stroke-dasharray="6 5"/>
+<path d="M700 298V332H460V359" fill="none" stroke="#A9B8CD" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M750 298V359" fill="none" stroke="#A9B8CD" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M606 91H920V416H887" fill="none" stroke="#4DA3FF" stroke-width="1.8" marker-end="url(#live)"/>
+<text x="626" y="80" class="s">Live sync: new launches, forecasts, outcomes</text>
+<rect x="330" y="526" width="550" height="84" rx="9" fill="#18253A" stroke="#39D98A" stroke-width="1.5"/>
+<text x="348" y="556" class="t">Mission-control dashboard</text>
+<text x="348" y="578" class="s">Prediction vs actual, model comparison, explanations, launch explorer, what-if</text>
+<path d="M460 466V519" fill="none" stroke="#A9B8CD" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M750 466V519" fill="none" stroke="#A9B8CD" stroke-width="1.8" marker-end="url(#head)"/>
+</svg>

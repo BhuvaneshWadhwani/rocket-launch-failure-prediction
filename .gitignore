@@ -1,0 +1,14 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Trained models (rebuilt by `python -m launchrisk train`)
+models/
+
+# Dashboard
+dashboard/node_modules/
+dashboard/dist/
+*.tsbuildinfo
