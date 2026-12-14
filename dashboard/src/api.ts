@@ -12,7 +12,7 @@ export type Risk = 'NOMINAL' | 'ELEVATED' | 'HIGH'
 export interface Launch {
   id: string; name: string; window_start: string
   provider: string; sector: string; vehicle: string; family: string
-  site: string; pad: string; country: string; orbit: string; mission: string
+  site: string; pad: string; country: string; latitude: number; longitude: number; orbit: string; mission: string
   status: string; outcome: 0 | 1 | null
   split: 'train' | 'test' | 'live'
   kind: 'held-out' | 'advance' | 'backfilled' | null

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { DataContext, api, type AppData, type Scenario } from './api'
+import { Wordmark } from './components/brand'
 import { Message } from './components/ui'
 import { dayTime } from './lib'
 import { Explain } from './sections/Explain'
@@ -66,36 +67,23 @@ export function App() {
     }
   }
 
-  const lamp = syncing ? 'busy' : data?.status.error ? 'bad' : data?.status.stale ? 'warn' : 'good'
   return (
-    <div className="shell">
-      <aside className="rail">
-        <a className="brand" href="#/overview">
-          <img src="/favicon.svg" alt="" width="30" height="30" />
-          <span>Launch Risk<small>Control</small></span>
-        </a>
-        <nav aria-label="Sections">
-          {SECTIONS.map(([key, label], i) => (
-            <a key={key} href={`#/${key}`} aria-current={route.section === key ? 'page' : undefined}>
-              <span className="mono">0{i + 1}</span>{label}
-            </a>
-          ))}
-        </nav>
-        <p className="rail-note">Research project. Not for operational or safety decisions.</p>
-      </aside>
+    <div className="app">
+      <header className="masthead">
+        <a className="home" href="#/overview"><Wordmark /></a>
+        <p className="product">Rocket Launch Failure Prediction<br />&amp; Risk Intelligence</p>
+        {data && (
+          <div className="sync">
+            <p><span>{syncing ? 'Syncing launches…' : data.status.stale ? 'Data is out of date' : 'Launch data synced'}</span>
+              <span className="mono">{data.status.last ? dayTime(data.status.last.synced_at) : 'Never'}</span></p>
+            <button type="button" onClick={sync} disabled={syncing}>Sync now</button>
+          </div>
+        )}
+        <Clock />
+      </header>
+      <Ruler section={route.section} />
 
       <main>
-        <header className="topbar">
-          <h1>{SECTIONS.find(([k]) => k === route.section)![1]}</h1>
-          <Clock />
-          {data && (
-            <div className="sync">
-              <span className={`lamp lamp-${lamp}`} />
-              <span>{syncing ? 'Syncing launches…' : data.status.last ? `Synced ${dayTime(data.status.last.synced_at)}` : 'Never synced'}</span>
-              <button type="button" onClick={sync} disabled={syncing}>Sync now</button>
-            </div>
-          )}
-        </header>
         {data?.status.error && <Message tone="bad">{data.status.error} Showing the last saved data.</Message>}
         {!data && (error
           ? <Message tone="bad">{error} <button type="button" onClick={load}>Try again</button></Message>
@@ -111,7 +99,25 @@ export function App() {
           </DataContext.Provider>
         )}
       </main>
+      <footer className="colophon">
+        <p>Research project. Not for operational or safety decisions.</p>
+        {data && <p className="mono">Model {data.models.version}</p>}
+        <p>Launch data: Launch Library 2. Weather: Open-Meteo.</p>
+      </footer>
     </div>
+  )
+}
+
+/** Navigation as a calibrated scale: the pointer slides to the section in use. */
+function Ruler({ section }: { section: Section }) {
+  const index = SECTIONS.findIndex(([k]) => k === section)
+  return (
+    <nav className="ruler" aria-label="Sections">
+      {SECTIONS.map(([key, label]) => (
+        <a key={key} href={`#/${key}`} aria-current={section === key ? 'page' : undefined}>{label}</a>
+      ))}
+      <i className="ruler-pointer" style={{ left: `${(index + 0.5) / SECTIONS.length * 100}%` }} aria-hidden="true" />
+    </nav>
   )
 }
 
@@ -121,5 +127,5 @@ function Clock() {
     const timer = setInterval(() => setNow(new Date()), 1000)
     return () => clearInterval(timer)
   }, [])
-  return <time className="clock mono" dateTime={now.toISOString()}>{now.toISOString().slice(11, 19)} UTC</time>
+  return <time className="clock mono" dateTime={now.toISOString()}>{now.toISOString().slice(11, 19)}<small>UTC</small></time>
 }

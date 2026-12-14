@@ -1,8 +1,8 @@
 # Rocket Launch Failure Prediction
 
-Can a launch failure be predicted from what is known before liftoff? This project trains three machine learning models on every orbital and suborbital launch recorded from 2014 to 2025, then follows new launches in a live dashboard that compares each prediction with what actually happened.
+Can a launch failure be predicted from what is known before liftoff? This project trains three machine learning models on every orbital and suborbital launch recorded from 2014 to 2025, then follows new launches in **IGNITION**, a live dashboard that compares each prediction with what actually happened.
 
-![Mission Overview: next launch countdown, key figures, and predicted risk against actual outcome for every 2026 launch](docs/assets/dashboard_overview.png)
+![Mission Overview: countdown and predicted risk for the next launch, a globe centred on its pad, and the launches that follow](docs/assets/dashboard_overview.png)
 
 ## Quick start
 
@@ -35,18 +35,18 @@ The launch data is included, so the dashboard also works offline. When online, i
 | `python -m launchrisk train` | Retrain and re-evaluate the models |
 | `python -m pytest` | Run the tests |
 
-## The dashboard
+## IGNITION, the dashboard
 
 | Section | What you can do |
 | --- | --- |
 | Mission Overview | See the next launch and every prediction against its actual outcome |
-| Risk Prediction | Describe a launch and get its failure risk, model votes and contributing factors |
+| Risk Prediction | Describe a launch and get a printable risk assessment, with model votes and contributing factors |
 | Model Intelligence | Compare models on the test set and on live 2026 launches |
 | Explainability | See which inputs drove any prediction, using SHAP values |
-| Launch Explorer | Search and filter all launches, and compare providers and rocket families |
+| Launch Explorer | Search, filter and map all launches, and compare providers and rocket families |
 | What-if Simulation | Start from a real launch, change its inputs and watch the risk respond |
 
-Panels are labelled **Real data**, **Model output** or **Simulated**, so hypothetical launches are never mistaken for recorded ones.
+Sections are labelled **Recorded**, **Predicted** or **Simulated**, so hypothetical launches are never mistaken for recorded ones.
 
 ![Explainability: the inputs that raised or lowered the predicted risk of one launch](docs/assets/dashboard_explain.png)
 

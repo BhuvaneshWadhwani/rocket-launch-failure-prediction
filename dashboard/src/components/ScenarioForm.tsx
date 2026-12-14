@@ -66,12 +66,12 @@ export function ScenarioForm({ options, form, onChange }: { options: Options; fo
     </fieldset>
     <fieldset>
       <legend>Launch-day weather</legend>
-      <p className="panel-note">Starts at the typical weather for this launch site.</p>
+      <p className="note">Starts at the typical weather for this launch site.</p>
       <div className="fields fields-tight">{numberFields('Weather')}</div>
     </fieldset>
     <details>
       <summary>Flight experience</summary>
-      <p className="panel-note">Filled in from launch records, counting this launch. Edit to test a different history.</p>
+      <p className="note">Filled in from launch records, counting this launch. Edit to test a different history.</p>
       <div className="fields fields-tight">{numberFields('Experience')}</div>
     </details>
   </>

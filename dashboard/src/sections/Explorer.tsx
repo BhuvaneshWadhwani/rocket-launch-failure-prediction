@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
 import { useData, type Launch } from '../api'
 import { YearBars } from '../components/charts'
-import { OutcomeBadge, Panel, Segmented, Select, Stat } from '../components/ui'
+import { SiteMap } from '../components/maps'
+import { Block, OutcomeStatus, PageHead, Select, SourceTag, Switch } from '../components/ui'
 import { byYear, day, failureRate, groupBy, newestFirst, num, pct, wilson } from '../lib'
 
 const ALL = 'All'
 const PAGE = 25
 type SortKey = 'window_start' | 'name' | 'provider' | 'risk'
-const EMPTY = { query: '', provider: ALL, family: ALL, country: ALL, orbit: ALL, year: ALL, outcome: ALL }
+const EMPTY = { query: '', provider: ALL, family: ALL, site: ALL, country: ALL, orbit: ALL, year: ALL, outcome: ALL }
 type Filters = typeof EMPTY
 
 const OUTCOMES: Record<string, (l: Launch) => boolean> = {
@@ -19,7 +20,7 @@ function applyFilters(launches: Launch[], f: Filters) {
   const is = (filter: string, value: string) => filter === ALL || filter === value
   return launches.filter(l => {
     const text = `${l.name} ${l.provider} ${l.vehicle} ${l.site} ${l.mission} ${l.window_start.slice(0, 10)}`.toLowerCase()
-    return is(f.provider, l.provider) && is(f.family, l.family) && is(f.country, l.country) && is(f.orbit, l.orbit)
+    return is(f.provider, l.provider) && is(f.family, l.family) && is(f.site, l.site) && is(f.country, l.country) && is(f.orbit, l.orbit)
       && is(f.year, l.window_start.slice(0, 4)) && OUTCOMES[f.outcome](l) && words.every(w => text.includes(w))
   })
 }
@@ -45,14 +46,17 @@ export function Explorer() {
   const choices = useMemo(() => {
     const unique = (pick: (l: Launch) => string) => [ALL, ...[...new Set(launches.map(pick))].sort()]
     return {
-      provider: unique(l => l.provider), family: unique(l => l.family), country: unique(l => l.country),
+      provider: unique(l => l.provider), family: unique(l => l.family), site: unique(l => l.site), country: unique(l => l.country),
       orbit: unique(l => l.orbit), year: unique(l => l.window_start.slice(0, 4)),
     }
   }, [launches])
   const matches = useMemo(() => applyFilters(launches, filters), [launches, filters])
+  // The map keeps showing the other sites, so another one can be chosen
+  const onMap = useMemo(() => applyFilters(launches, { ...filters, site: ALL }), [launches, filters])
   const sorted = useMemo(() => sortLaunches(matches, sort.key, sort.down), [matches, sort])
   const summary = failureRate(matches), years = byYear(matches)
   const pages = Math.max(1, Math.ceil(sorted.length / PAGE))
+  const untouched = Object.entries(filters).every(([k, v]) => v === EMPTY[k as keyof Filters])
 
   const header = (key: SortKey, label: string, right = false) => (
     <th className={right ? 'r' : ''} aria-sort={sort.key !== key ? 'none' : sort.down ? 'descending' : 'ascending'}>
@@ -63,44 +67,61 @@ export function Explorer() {
     </th>
   )
 
-  return (
-    <div className="stack">
-      <section className="panel filters" aria-label="Filters">
-        <label className="field grow"><span>Search</span>
-          <input type="search" placeholder="Mission, rocket or site" value={filters.query} onChange={e => set({ query: e.target.value })} />
-        </label>
-        <Select label="Provider" value={filters.provider} options={choices.provider} onChange={v => set({ provider: v })} />
-        <Select label="Rocket family" value={filters.family} options={choices.family} onChange={v => set({ family: v })} />
-        <Select label="Country" value={filters.country} options={choices.country} onChange={v => set({ country: v })} />
-        <Select label="Orbit" value={filters.orbit} options={choices.orbit} onChange={v => set({ orbit: v })} />
-        <Select label="Year" value={filters.year} options={choices.year} onChange={v => set({ year: v })} />
-        <Select label="Outcome" value={filters.outcome} options={Object.keys(OUTCOMES)} onChange={v => set({ outcome: v })} />
-        <button type="button" onClick={() => set(EMPTY)} disabled={Object.entries(filters).every(([k, v]) => v === EMPTY[k as keyof Filters])}>Clear</button>
-      </section>
+  return <>
+    <PageHead title="Launch explorer" facts={[
+      ['Launches', num(launches.length)], ['Providers', choices.provider.length - 1], ['Launch sites', choices.site.length - 1], ['Since', choices.year[1]],
+    ]}>Every launch on record, including the ones still to fly.</PageHead>
 
-      <div className="halves">
-        <Panel title="Launches per year" source="real">
-          <div className="stats stats-inline">
-            <Stat label="Matching launches" value={num(matches.length)} />
-            <Stat label="Failure rate" value={summary.n ? pct(summary.rate) : '—'} detail={`${summary.failures} of ${num(summary.n)} flown`} />
-          </div>
-          {years.length ? <YearBars rows={years} height={330} /> : <p className="empty">No finished launches match these filters.</p>}
-          <p className="chart-key"><span><i className="swatch ok" />Succeeded</span><span><i className="swatch raise" />Failed</span></p>
-        </Panel>
-        <Comparison launches={matches} />
+    <section className="filters" aria-label="Filters">
+      <label className="field grow"><span>Search</span>
+        <input type="search" placeholder="Mission, rocket or site" value={filters.query} onChange={e => set({ query: e.target.value })} />
+      </label>
+      <Select label="Provider" value={filters.provider} options={choices.provider} onChange={v => set({ provider: v })} />
+      <Select label="Rocket family" value={filters.family} options={choices.family} onChange={v => set({ family: v })} />
+      <Select label="Site" value={filters.site} options={choices.site} onChange={v => set({ site: v })} />
+      <Select label="Country" value={filters.country} options={choices.country} onChange={v => set({ country: v })} />
+      <Select label="Orbit" value={filters.orbit} options={choices.orbit} onChange={v => set({ orbit: v })} />
+      <Select label="Year" value={filters.year} options={choices.year} onChange={v => set({ year: v })} />
+      <Select label="Outcome" value={filters.outcome} options={Object.keys(OUTCOMES)} onChange={v => set({ outcome: v })} />
+      <button type="button" onClick={() => set(EMPTY)} disabled={untouched}>Clear</button>
+    </section>
+
+    <section className="atlas">
+      <div>
+        <SiteMap launches={onMap} selected={filters.site === ALL ? null : filters.site} onSelect={site => set({ site: site ?? ALL })} />
+        <p className="key"><span><i className="key-box launches" />Launches</span><span><i className="key-box failures" />Failures</span><span>Circle area shows the number. Select a site to filter by it.</span></p>
       </div>
+      <div className="atlas-summary" aria-live="polite">
+        <SourceTag source="real" />
+        <p className="atlas-count">{num(matches.length)}</p>
+        <p>{untouched ? 'launches on record' : 'launches match'}</p>
+        <dl className="scorecard">
+          <div><dt>Flown</dt><dd><strong>{num(summary.n)}</strong></dd></div>
+          <div><dt>Failed</dt><dd><strong>{num(summary.failures)}</strong></dd></div>
+          <div><dt>Failure rate</dt><dd><strong>{summary.n ? pct(summary.rate) : '—'}</strong></dd></div>
+        </dl>
+      </div>
+    </section>
 
-      <Panel title="Launch records" source="real" note="Predicted risk is shown only for launches the scoring model never trained on.">
+    <div className="pair">
+      <Block title="Launches per year" source="real" note="The failure rate is printed below each year.">
+        {years.length ? <YearBars rows={years} height={430} /> : <p className="empty">No finished launches match these filters.</p>}
+        <p className="key"><span><i className="key-box launches" />Succeeded</span><span><i className="key-box failures" />Failed</span></p>
+      </Block>
+      <Comparison launches={matches} />
+    </div>
+
+      <Block title="Launch records" source="real" note="Predicted risk is shown only for launches the scoring model never trained on.">
         <div className="scroll">
           <table className="data records">
             <thead><tr>{header('window_start', 'Date')}{header('name', 'Launch')}{header('provider', 'Provider')}<th>Site</th><th>Orbit</th>{header('risk', 'Predicted risk', true)}<th>Outcome</th></tr></thead>
             <tbody>{sorted.slice(page * PAGE, (page + 1) * PAGE).map(l => (
               <tr key={l.id}>
                 <td className="mono nowrap">{day(l.window_start)}</td>
-                <td>{l.probability ? <a href={`#/explain/${l.id}`}>{l.name}</a> : l.name}</td>
+                <td className="records-name">{l.probability ? <a href={`#/explain/${l.id}`}>{l.name}</a> : l.name}</td>
                 <td>{l.provider}</td><td>{l.site}</td><td className="mono">{l.orbit}</td>
-                <td className="r mono">{pct(l.probability?.consensus)}</td>
-                <td><OutcomeBadge launch={l} /></td>
+                <td className={`r mono ${l.flagged ? 'alert' : ''}`}>{pct(l.probability?.consensus)}</td>
+                <td><OutcomeStatus launch={l} /></td>
               </tr>
             ))}</tbody>
           </table>
@@ -111,9 +132,8 @@ export function Explorer() {
           <span className="mono">Page {page + 1} of {pages}</span>
           <button type="button" disabled={page >= pages - 1} onClick={() => setPage(p => p + 1)}>Next</button>
         </div>
-      </Panel>
-    </div>
-  )
+      </Block>
+  </>
 }
 
 const MINIMUM = 10
@@ -127,14 +147,14 @@ function Comparison({ launches }: { launches: Launch[] }) {
   const max = Math.max(0.05, ...rows.map(r => r.interval[1]))
   const at = (rate: number) => `${rate / max * 100}%`
   return (
-    <Panel title="Failure rate comparison" source="real"
-      actions={<Segmented label="Compare by" value={by} onChange={setBy} options={[['provider', 'Providers'], ['family', 'Rocket families']]} />}
-      note={`The busiest groups with at least ${MINIMUM} launches. Lines show 95% intervals on a scale of 0 to ${pct(max, 0)}.`}>
+    <Block title="Failure rates compared" source="real"
+      actions={<Switch label="Compare by" value={by} onChange={setBy} options={[['provider', 'Providers'], ['family', 'Rocket families']]} />}
+      note={`The busiest groups with at least ${MINIMUM} launches. Bars show 95% intervals on a scale from 0 to ${pct(max, 0)}.`}>
       <ul className="ranges">
         {rows.map(r => (
           <li key={r.name} title={`${r.failures} of ${r.n} failed. 95% interval ${pct(r.interval[0])} to ${pct(r.interval[1])}`}>
             <span>{r.name}<small>{num(r.n)} launches</small></span>
-            <span className="range-track">
+            <span className="interval-track">
               <i style={{ left: at(r.interval[0]), width: at(r.interval[1] - r.interval[0]) }} />
               <b style={{ left: at(r.rate) }} />
             </span>
@@ -143,6 +163,6 @@ function Comparison({ launches }: { launches: Launch[] }) {
         ))}
       </ul>
       {!rows.length && <p className="empty">No group has {MINIMUM} or more finished launches with these filters.</p>}
-    </Panel>
+    </Block>
   )
 }

@@ -1,70 +1,76 @@
 import { useId, useMemo, useState, type ReactNode } from 'react'
-import { MODEL_KEYS, MODEL_LABELS, type Launch, type ModelKey, type Risk, type Verdict } from '../api'
+import { MODEL_KEYS, MODEL_LABELS, type Launch, type ModelKey, type Verdict } from '../api'
 import { VERDICTS, day } from '../lib'
 
 const SOURCES = {
-  real: ['Real data', 'Recorded launches, outcomes and weather'],
-  model: ['Model output', 'Predictions made by the trained models'],
+  real: ['Recorded', 'Recorded launches, outcomes and weather'],
+  model: ['Predicted', 'Output of the trained models'],
   simulated: ['Simulated', 'A hypothetical launch that you define'],
 } as const
+export type Source = keyof typeof SOURCES
 
-/** A titled surface. `source` states where its contents come from. */
-export function Panel({ title, source, note, actions, children, className = '' }: {
-  title: string; source?: keyof typeof SOURCES; note?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string
+/** Says where figures come from: solid for recorded, half-filled for predicted, hatched for simulated. */
+export const SourceTag = ({ source }: { source: Source }) =>
+  <span className={`source source-${source}`} title={SOURCES[source][1]}><i />{SOURCES[source][0]}</span>
+
+/** A section of a page: a ruled heading followed by content. No box. */
+export function Block({ title, source, note, actions, children, className = '' }: {
+  title: string; source?: Source; note?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string
 }) {
   return (
-    <section className={`panel ${className}`}>
-      <header className="panel-head">
+    <section className={`block ${className}`}>
+      <header className="block-head">
         <h2>{title}</h2>
-        {source && <span className={`source source-${source}`} title={SOURCES[source][1]}>{SOURCES[source][0]}</span>}
-        {actions && <div className="panel-actions">{actions}</div>}
+        {source && <SourceTag source={source} />}
+        {actions && <div className="block-actions">{actions}</div>}
       </header>
-      {note && <p className="panel-note">{note}</p>}
+      {note && <p className="note">{note}</p>}
       {children}
     </section>
   )
 }
 
-export function Stat({ label, value, detail }: { label: string; value: ReactNode; detail?: ReactNode }) {
+/** Page title with a one-line purpose and a drawing-style title block of facts. */
+export function PageHead({ title, children, facts }: { title: string; children: ReactNode; facts: Facts }) {
   return (
-    <div className="stat">
-      <span className="label">{label}</span>
-      <strong>{value}</strong>
-      {detail && <span className="detail">{detail}</span>}
-    </div>
+    <header className="page-head">
+      <h1>{title}</h1>
+      <p>{children}</p>
+      <TitleBlock facts={facts} />
+    </header>
   )
 }
 
-const GLYPHS = {
-  good: 'M3 8.5l3.2 3.2L13 5', bad: 'M4 4l8 8M12 4l-8 8', warn: 'M8 3v6.5M8 12.6v.2',
-  info: 'M8 2.2a5.8 5.8 0 1 0 .01 0M8 5v3.3l2.2 1.3', mute: 'M3.5 8.5l3 3 6-6.5',
+export type Facts = (readonly [label: string, value: ReactNode])[]
+export const TitleBlock = ({ facts }: { facts: Facts }) => (
+  <dl className="title-block">{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+)
+
+type Tone = 'good' | 'warn' | 'bad' | 'info' | 'mute'
+const SHAPES: Record<Tone, string> = {
+  good: 'M2.5 8.5L6.5 12.5L13.5 3.5', bad: 'M3 3L13 13M13 3L3 13', warn: 'M8 2L14 13.5H2Z',
+  info: 'M8 2.5A5.5 5.5 0 1 0 8.01 2.5', mute: 'M3 8H13',
 }
-type Tone = keyof typeof GLYPHS
-export function Badge({ tone, children, title, large }: { tone: Tone; children: ReactNode; title?: string; large?: boolean }) {
-  return (
-    <span className={`badge tone-${tone} ${large ? 'badge-lg' : ''}`} title={title}>
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d={GLYPHS[tone]} /></svg>{children}
-    </span>
-  )
+/** Status word with its own shape, so colour is never the only signal. */
+export const Status = ({ tone, children, title }: { tone: Tone; children: ReactNode; title?: string }) => (
+  <span className={`status tone-${tone}`} title={title}>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d={SHAPES[tone]} /></svg>{children}
+  </span>
+)
+
+export const VerdictStatus = ({ verdict }: { verdict: Verdict }) =>
+  <Status tone={VERDICTS[verdict].tone} title={VERDICTS[verdict].help}>{VERDICTS[verdict].label}</Status>
+
+export function OutcomeStatus({ launch }: { launch: Launch }) {
+  if (launch.outcome === null) return <Status tone="info">Awaiting</Status>
+  return launch.outcome ? <Status tone="bad">{launch.status}</Status> : <Status tone="good">Success</Status>
 }
 
-export const VerdictBadge = ({ verdict }: { verdict: Verdict }) =>
-  <Badge tone={VERDICTS[verdict].tone} title={VERDICTS[verdict].help}>{VERDICTS[verdict].label}</Badge>
-
-export function OutcomeBadge({ launch }: { launch: Launch }) {
-  if (launch.outcome === null) return <Badge tone="info">Awaiting</Badge>
-  return launch.outcome ? <Badge tone="bad">{launch.status}</Badge> : <Badge tone="good">Success</Badge>
-}
-
-const RISK_TONE = { NOMINAL: 'good', ELEVATED: 'warn', HIGH: 'bad' } as const
-export const RiskBadge = ({ risk, large }: { risk: Risk; large?: boolean }) =>
-  <Badge tone={RISK_TONE[risk]} large={large}>{risk}</Badge>
-
-export function Segmented<T extends string>({ label, value, options, onChange }: {
+export function Switch<T extends string>({ label, value, options, onChange }: {
   label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (value: T) => void
 }) {
   return (
-    <div className="segmented" role="group" aria-label={label}>
+    <div className="switch" role="group" aria-label={label}>
       {options.map(([key, text]) => (
         <button key={key} type="button" aria-pressed={key === value} onClick={() => onChange(key)}>{text}</button>
       ))}
@@ -73,8 +79,8 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
 }
 
 const MODEL_OPTIONS = MODEL_KEYS.map(k => [k, MODEL_LABELS[k]] as const)
-export const ModelPicker = ({ value, onChange }: { value: ModelKey; onChange: (value: ModelKey) => void }) =>
-  <Segmented label="Model" value={value} options={MODEL_OPTIONS} onChange={onChange} />
+export const ModelSwitch = ({ value, onChange }: { value: ModelKey; onChange: (value: ModelKey) => void }) =>
+  <Switch label="Model" value={value} options={MODEL_OPTIONS} onChange={onChange} />
 
 export function Select({ label, value, options, onChange }: {
   label: string; value: string; options: (string | readonly [string, string])[]; onChange: (value: string) => void

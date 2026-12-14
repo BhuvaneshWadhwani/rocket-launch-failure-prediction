@@ -7,7 +7,10 @@ export const pct = (value: number | null | undefined, digits = 1) =>
   value == null ? '—' : `${(value * 100).toFixed(digits)}%`
 export const num = (value: number) => value.toLocaleString('en-US')
 export const fixed = (value: number | null, digits = 2) => (value == null ? '—' : value.toFixed(digits))
-export const signed = (value: number, digits = 2) => `${value < 0 ? '−' : '+'}${Math.abs(value).toFixed(digits)}`
+export const signed = (value: number, digits = 2) => {
+  const rounded = Number(value.toFixed(digits))     // So a tiny change never reads as −0.0
+  return `${rounded < 0 ? '−' : rounded > 0 ? '+' : ''}${Math.abs(rounded).toFixed(digits)}`
+}
 
 const DATE = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const TIME = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })
@@ -15,6 +18,15 @@ export const day = (iso: string) => DATE.format(new Date(iso))
 export const dayTime = (iso: string) => `${day(iso)}, ${TIME.format(new Date(iso))} UTC`
 /** Short reference shown beside each launch: the first block of its Launch Library ID. */
 export const missionId = (id: string) => `LL2-${id.slice(0, 8).toUpperCase()}`
+
+/** Pad position in degrees and minutes, such as 28°34′N 80°35′W. */
+export function coordinates(latitude: number, longitude: number) {
+  const part = (value: number, positive: string, negative: string) => {
+    const minutes = Math.round(Math.abs(value) * 60)
+    return `${Math.floor(minutes / 60)}°${String(minutes % 60).padStart(2, '0')}′${value < 0 ? negative : positive}`
+  }
+  return `${part(latitude, 'N', 'S')} ${part(longitude, 'E', 'W')}`
+}
 
 // -- Launches ---------------------------------------------------------------
 

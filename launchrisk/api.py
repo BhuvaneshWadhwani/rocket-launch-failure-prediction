@@ -140,6 +140,7 @@ class Service:
             "provider": row["launch_service_provider.name"], "sector": row["launch_service_provider.type"],
             "vehicle": row["rocket.configuration.full_name"], "family": row["rocket.configuration.family"],
             "site": row["pad.location.name"], "pad": row["pad.name"], "country": row["pad.country_code"],
+            "latitude": _clean(row["pad.latitude"]), "longitude": _clean(row["pad.longitude"]),
             "orbit": row["mission.orbit.abbrev"], "mission": row["mission.type"],
             "status": row["status.abbrev"], "outcome": None if result is None else int(result),
             "split": split, "kind": kind, "predicted_at": predicted_at, "probability": probability,
@@ -335,7 +336,7 @@ def create_app(auto_sync=False, service=None):
             service.start_sync()
         yield
 
-    app = FastAPI(title="Launch failure prediction", lifespan=lifespan)
+    app = FastAPI(title="IGNITION", lifespan=lifespan)
     app.add_middleware(GZipMiddleware, minimum_size=2000)
     app.state.service = service
 

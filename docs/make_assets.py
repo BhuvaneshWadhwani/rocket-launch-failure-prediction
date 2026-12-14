@@ -16,8 +16,8 @@ from launchrisk.live import all_launches        # noqa: E402
 from launchrisk.train import load_models        # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "assets"
-PANEL, LINE, INK, SOFT = "#111B2A", "#253449", "#E8EEF8", "#A9B8CD"
-BLUE, RED, NEUTRAL = "#4DA3FF", "#FF4D61", "#55708F"
+PANEL, LINE, INK, SOFT = "#0E1318", "#28313B", "#ECEAE4", "#A3AEB9"
+ACCENT, RED, NEUTRAL = "#FF7A1A", "#E8415A", "#55687B"
 
 plt.rcParams.update({
     "figure.facecolor": PANEL, "axes.facecolor": PANEL, "savefig.facecolor": PANEL,
@@ -66,7 +66,7 @@ def model_curves(metrics):
     ):
         for name in ("lr", "rf", "xgb", "consensus"):
             main = name == "consensus"
-            axis.plot(*zip(*test[name]["curves"][kind]), color=BLUE if main else NEUTRAL, lw=2.2 if main else 1.2,
+            axis.plot(*zip(*test[name]["curves"][kind]), color=ACCENT if main else NEUTRAL, lw=2.2 if main else 1.2,
                       label="Consensus" if main else "Individual models" if name == "lr" else None)
         axis.set(title=labels[0], xlabel=labels[1], ylabel=labels[2], xlim=(0, 1), ylim=(0, 1.02))
         axis.grid()
@@ -81,7 +81,7 @@ def feature_importance(metrics):
     labels = {i.key: i.label for i in INPUTS}
     top = list(metrics["importance"]["consensus"].items())[:12][::-1]
     fig, axis = plt.subplots(figsize=(11, 4.6))
-    axis.barh([labels[k] for k, _ in top], [v for _, v in top], color=BLUE, height=0.6)
+    axis.barh([labels[k] for k, _ in top], [v for _, v in top], color=ACCENT, height=0.6)
     axis.set(title="What the consensus model relies on", xlabel="Mean absolute SHAP value on the test set (log-odds)")
     axis.grid(axis="x")
     save(fig, "feature_importance.png")
@@ -94,17 +94,17 @@ def pipeline():
 
     def node(x, y, title, lines, w=box, h=84, accent=LINE, dashed=False):
         dash = ' stroke-dasharray="6 5"' if dashed else ""
-        parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="9" fill="#18253A" stroke="{accent}" stroke-width="1.5"{dash}/>')
+        parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#171E26" stroke="{accent}" stroke-width="1.5"{dash}/>')
         parts.append(f'<text x="{x + 18}" y="{y + 30}" class="t">{title}</text>')
         for i, line in enumerate(lines):
             parts.append(f'<text x="{x + 18}" y="{y + 52 + i * 19}" class="s">{line}</text>')
 
     def arrow(path, color=SOFT, dashed=False):
         dash = ' stroke-dasharray="6 5"' if dashed else ""
-        head = "live" if color == BLUE else "head"
+        head = "live" if color == ACCENT else "head"
         parts.append(f'<path d="{path}" fill="none" stroke="{color}" stroke-width="1.8" marker-end="url(#{head})"{dash}/>')
 
-    parts.append(f'<rect x="24" y="24" width="582" height="134" rx="12" fill="none" stroke="{LINE}" stroke-width="1.5"/>')
+    parts.append(f'<rect x="24" y="24" width="582" height="134" fill="none" stroke="{LINE}" stroke-width="1.5"/>')
     parts.append('<text x="42" y="49" class="s">Public data sources</text>')
     node(40, 62, "Launch Library 2", ["Launches and outcomes"], h=80)
     node(330, 62, "Open-Meteo", ["Launch-day weather"], h=80)
@@ -118,22 +118,22 @@ def pipeline():
 
     node(columns[0], 366, "Research notebook", ["04 original study and report", "Kept as submitted"], h=100, dashed=True)
     node(columns[1], 366, "Evaluation models", ["Train on oldest 70%", "Test on newest 30%"], h=100)
-    node(columns[2], 366, "Production models", ["Train on all of 2014–2025", "Score 2026 launches"], h=100, accent=BLUE)
+    node(columns[2], 366, "Production models", ["Train on all of 2014–2025", "Score 2026 launches"], h=100, accent=ACCENT)
     arrow("M430 298V332H170V359", dashed=True)
     arrow("M700 298V332H460V359")
     arrow("M750 298V359")
-    arrow("M606 91H920V416H887", color=BLUE)
+    arrow("M606 91H920V416H887", color=ACCENT)
     parts.append('<text x="626" y="80" class="s">Live sync: new launches, forecasts, outcomes</text>')
 
-    node(columns[1], 526, "Mission-control dashboard",
-         ["Prediction vs actual, model comparison, explanations, launch explorer, what-if"], w=550, accent="#39D98A")
+    node(columns[1], 526, "IGNITION dashboard",
+         ["Prediction vs actual, model comparison, explanations, launch explorer, what-if"], w=550, accent="#ECEAE4")
     arrow("M460 466V519")
     arrow("M750 466V519")
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 636" role="img" aria-label="Project pipeline, from public data sources to the dashboard">
 <style>text{{font-family:'Segoe UI',Helvetica,Arial,sans-serif}}.t{{font-size:17px;font-weight:600;fill:{INK}}}.s{{font-size:14px;fill:{SOFT}}}</style>
-<defs>{"".join(f'<marker id="{i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="{c}"/></marker>' for i, c in (("head", SOFT), ("live", BLUE)))}</defs>
-<rect width="{width}" height="636" rx="14" fill="{PANEL}"/>
+<defs>{"".join(f'<marker id="{i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="{c}"/></marker>' for i, c in (("head", SOFT), ("live", ACCENT)))}</defs>
+<rect width="{width}" height="636" fill="{PANEL}"/>
 {chr(10).join(parts)}
 </svg>
 """
